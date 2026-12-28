@@ -252,8 +252,13 @@
     }
     .btn-connect {
       background: var(--accent); color: #090d14; border: none; border-radius: 12px;
-      padding: 0 22px; font-weight: 800; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+      padding: 0 18px; font-weight: 800; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
     }
+    .btn-off {
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55);
+      border-radius: 12px; padding: 0 14px; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+    }
+    .btn-off:active, .btn-connect:active, .btn-small:active { transform: scale(0.94); }
 
     .feature-toggles { display: flex; gap: 6px; }
     .toggle-chip {
@@ -339,6 +344,7 @@
         <div class="row">
           <input type="text" class="callsign-input" id="callsignInput" placeholder="Nama/Callsign" maxlength="10" value="UNIT-01" />
           <button class="btn-connect" id="connectBtn">ON</button>
+          <button class="btn-off" id="offBtn" title="Matikan Mikrofon & Koneksi">OFF</button>
         </div>
 
         <div class="row">
@@ -385,6 +391,7 @@
     const chDisplay = document.getElementById('chDisplay');
     const statusText = document.getElementById('statusText');
     const connectBtn = document.getElementById('connectBtn');
+    const offBtn = document.getElementById('offBtn');
     const pttBtn = document.getElementById('pttBtn');
     const pttSub = document.getElementById('pttSub');
     const remoteAudio = document.getElementById('remoteAudio');
@@ -558,6 +565,16 @@
       ledRx.classList.remove('on');
       antennaTip.classList.remove('tx', 'rx');
       visualizer.classList.remove('active');
+    }
+
+    function stopMicStream() {
+      if (localStream) {
+        localStream.getTracks().forEach((track) => {
+          track.enabled = false;
+          track.stop();
+        });
+        localStream = null;
+      }
     }
 
     function sendDataSafe(payload) {
@@ -802,6 +819,23 @@
       setStatus('MENGHUBUNGKAN CH-' + ch + '...');
       const hostId = 'voxa-ch-' + ch + '-pin-' + pin;
       connectAsHost(hostId, ch);
+    });
+
+    offBtn.addEventListener('click', () => {
+      if (isTalking) {
+        stopTalking();
+      }
+      micLocked = false;
+      isTalking = false;
+      toggleLock.textContent = '🔓 KUNCI MIC';
+      toggleLock.classList.remove('locked');
+      pttSub.textContent = 'TAHAN UNTUK BICARA';
+
+      cleanupConnection();
+      stopMicStream();
+      resetIndicators();
+      pttBtn.disabled = true;
+      setStatus('OFF - MIKROFON MATI');
     });
 
     function startTalking() {
