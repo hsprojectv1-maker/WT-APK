@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WT</title>
+  <title>Voxa</title>
+  <!-- Dukungan Install PWA di iOS / iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Voxa" />
+  <link rel="apple-touch-icon" href="logovoxa.jpg" />
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -19,7 +24,35 @@
       --accent: #38bdf8;
     }
 
-    /* Tema 2: Tactical Military */
+    /* Burgundy Wine */
+    [data-theme="burgundy"] {
+      --body-bg: #14070b;
+      --chassis: linear-gradient(145deg, #4a1525, #270912);
+      --chassis-border: #7a243d;
+      --lcd-bg: #1c0810;
+      --lcd-text: #fda4af;
+      --lcd-glow: rgba(251, 113, 133, 0.28);
+      --btn-bg: #3b101d;
+      --ptt-idle: linear-gradient(180deg, #9f1239, #6b0f29);
+      --ptt-active: linear-gradient(180deg, #f43f5e, #be123c);
+      --accent: #fb7185;
+    }
+
+    /* Merah Maroon */
+    [data-theme="maroon"] {
+      --body-bg: #120606;
+      --chassis: linear-gradient(145deg, #5c1616, #2b0909);
+      --chassis-border: #8c2626;
+      --lcd-bg: #1d0707;
+      --lcd-text: #fca5a5;
+      --lcd-glow: rgba(239, 68, 68, 0.25);
+      --btn-bg: #3f1010;
+      --ptt-idle: linear-gradient(180deg, #991b1b, #5c0f0f);
+      --ptt-active: linear-gradient(180deg, #ef4444, #991b1b);
+      --accent: #f87171;
+    }
+
+    /* Tactical Army */
     [data-theme="tactical"] {
       --body-bg: #0c0e0a;
       --chassis: linear-gradient(145deg, #262c21, #181c14);
@@ -33,32 +66,46 @@
       --accent: #a3e635;
     }
 
-    /* Tema 3: Classic Motorola / Amber */
-    [data-theme="classic"] {
-      --body-bg: #12100e;
-      --chassis: linear-gradient(145deg, #292524, #1c1917);
-      --chassis-border: #44403c;
-      --lcd-bg: #1f160a;
-      --lcd-text: #fbbf24;
-      --lcd-glow: rgba(251, 191, 36, 0.25);
-      --btn-bg: #332e2b;
-      --ptt-idle: linear-gradient(180deg, #d97706, #b45309);
-      --ptt-active: linear-gradient(180deg, #dc2626, #991b1b);
-      --accent: #fbbf24;
+    /* Tren: Titanium Matte */
+    [data-theme="titanium"] {
+      --body-bg: #0d0f12;
+      --chassis: linear-gradient(145deg, #333842, #1c1f26);
+      --chassis-border: #525a69;
+      --lcd-bg: #11151c;
+      --lcd-text: #e2e8f0;
+      --lcd-glow: rgba(226, 232, 240, 0.22);
+      --btn-bg: #262b34;
+      --ptt-idle: linear-gradient(180deg, #64748b, #334155);
+      --ptt-active: linear-gradient(180deg, #ef4444, #b91c1c);
+      --accent: #cbd5e1;
     }
 
-    /* Tema 4: Rescue Orange */
-    [data-theme="rescue"] {
-      --body-bg: #140c08;
-      --chassis: linear-gradient(145deg, #c2410c, #7c2d12);
-      --chassis-border: #ea580c;
-      --lcd-bg: #0f172a;
-      --lcd-text: #f8fafc;
-      --lcd-glow: rgba(255, 255, 255, 0.2);
-      --btn-bg: #1e293b;
-      --ptt-idle: linear-gradient(180deg, #1e293b, #0f172a);
+    /* Tren: Obsidian Gold */
+    [data-theme="obsidian-gold"] {
+      --body-bg: #090806;
+      --chassis: linear-gradient(145deg, #23201a, #12100d);
+      --chassis-border: #5c4b23;
+      --lcd-bg: #14110b;
+      --lcd-text: #fbbf24;
+      --lcd-glow: rgba(251, 191, 36, 0.26);
+      --btn-bg: #262117;
+      --ptt-idle: linear-gradient(180deg, #ca8a04, #854d0e);
       --ptt-active: linear-gradient(180deg, #ef4444, #991b1b);
-      --accent: #fed7aa;
+      --accent: #facc15;
+    }
+
+    /* Tren: Ice Mint */
+    [data-theme="ice-mint"] {
+      --body-bg: #071312;
+      --chassis: linear-gradient(145deg, #1b3835, #0f211f);
+      --chassis-border: #2f6660;
+      --lcd-bg: #091d1b;
+      --lcd-text: #5eead4;
+      --lcd-glow: rgba(94, 234, 212, 0.24);
+      --btn-bg: #15312e;
+      --ptt-idle: linear-gradient(180deg, #0d9488, #0f766e);
+      --ptt-active: linear-gradient(180deg, #fb7185, #e11d48);
+      --accent: #2dd4bf;
     }
 
     * {
@@ -77,6 +124,45 @@
       justify-content: center;
       align-items: center;
       padding: 16px 12px;
+      overflow-x: hidden;
+      transition: background 0.25s ease;
+    }
+
+    /* Splash Screen / Loading Logo Voxa */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: #0b0f17;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .splash-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      object-fit: cover;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.35);
+    }
+    .splash-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #38bdf8;
+    }
+    .splash-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      letter-spacing: 1.5px;
     }
 
     /* Pembungkus HT + Antena */
@@ -88,7 +174,7 @@
       align-items: center;
     }
 
-    /* Bagian Atas: Antena & Knob */
+    /* Antena & Knob Fisik HT */
     .ht-hardware-top {
       width: 100%;
       display: flex;
@@ -106,7 +192,6 @@
       flex-direction: column;
       align-items: center;
     }
-
     .antenna-tip {
       width: 14px;
       height: 10px;
@@ -123,10 +208,9 @@
       background: #22c55e;
       box-shadow: 0 0 12px #22c55e, 0 0 24px #22c55e;
     }
-
     .antenna-rod {
       width: 18px;
-      height: 82px;
+      height: 76px;
       background: repeating-linear-gradient(
         180deg,
         #18181b 0px,
@@ -138,7 +222,6 @@
       border-right: 2px solid rgba(0,0,0,0.6);
       box-shadow: 4px 0 12px rgba(0,0,0,0.5);
     }
-
     .antenna-base {
       width: 34px;
       height: 18px;
@@ -146,8 +229,6 @@
       border-radius: 6px 6px 0 0;
       border-top: 2px solid #4b5563;
     }
-
-    /* Knob Channel / Volume Fisik */
     .knob {
       width: 38px;
       height: 22px;
@@ -173,20 +254,21 @@
       background: var(--chassis);
       border: 2px solid var(--chassis-border);
       border-radius: 32px;
-      padding: 18px 18px 22px;
+      padding: 18px 16px 20px;
       box-shadow: 0 25px 50px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.1);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       position: relative;
       z-index: 2;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    /* Bagian Atas: LED & Tema */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .led-group {
@@ -198,7 +280,6 @@
       border-radius: 20px;
       border: 1px solid rgba(255,255,255,0.06);
     }
-
     .led-item {
       display: flex;
       align-items: center;
@@ -208,7 +289,6 @@
       letter-spacing: 1px;
       color: #94a3b8;
     }
-
     .led {
       width: 10px;
       height: 10px;
@@ -220,22 +300,21 @@
     .led.rx.on { background: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 20px #22c55e; }
 
     select.theme-select {
-      background: rgba(0,0,0,0.4);
+      background: rgba(0,0,0,0.45);
       color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.16);
       padding: 6px 10px;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       outline: none;
     }
 
-    /* Grille Speaker Khas HT */
     .speaker-grille {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       gap: 6px;
-      padding: 8px 24px;
+      padding: 4px 20px;
       opacity: 0.55;
     }
     .speaker-dot {
@@ -250,12 +329,10 @@
       background: var(--lcd-bg);
       border: 3px solid #090d14;
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px 14px;
       box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 15px var(--lcd-glow);
       color: var(--lcd-text);
-      position: relative;
     }
-
     .lcd-top {
       display: flex;
       justify-content: space-between;
@@ -263,30 +340,27 @@
       font-family: monospace;
       opacity: 0.85;
       border-bottom: 1px dashed rgba(255,255,255,0.15);
-      padding-bottom: 6px;
+      padding-bottom: 5px;
       margin-bottom: 8px;
     }
-
     .lcd-main {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-
     .channel-code {
-      font-size: 2.4rem;
+      font-size: 2.2rem;
       font-weight: 900;
       font-family: monospace;
       letter-spacing: 3px;
       line-height: 1;
     }
 
-    /* Visualizer Gelombang Suara */
     .visualizer {
       display: flex;
       align-items: flex-end;
       gap: 3px;
-      height: 32px;
+      height: 30px;
     }
     .bar {
       width: 4px;
@@ -294,7 +368,6 @@
       background: var(--lcd-text);
       border-radius: 2px;
       opacity: 0.3;
-      transition: height 0.08s ease;
     }
     .visualizer.active .bar {
       opacity: 1;
@@ -308,12 +381,12 @@
 
     @keyframes wave {
       0% { height: 6px; }
-      100% { height: 30px; }
+      100% { height: 28px; }
     }
 
     .lcd-status {
-      margin-top: 10px;
-      font-size: 0.8rem;
+      margin-top: 8px;
+      font-size: 0.76rem;
       font-family: monospace;
       background: rgba(0,0,0,0.3);
       padding: 5px 8px;
@@ -323,29 +396,30 @@
       text-overflow: ellipsis;
     }
 
-    /* Input Callsign & Saluran */
     .control-grid {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      width: 100%;
     }
-
     .row {
       display: flex;
-      gap: 6px;
+      gap: 8px;
+      width: 100%;
     }
 
     input {
       background: rgba(0,0,0,0.4);
       border: 1px solid rgba(255,255,255,0.15);
       color: #fff;
-      padding: 10px;
+      padding: 10px 12px;
       border-radius: 12px;
       font-size: 0.9rem;
       outline: none;
+      min-width: 0;
     }
     input.callsign-input {
-      width: 42%;
+      flex: 1;
       font-weight: 600;
     }
     input.ch-input {
@@ -356,15 +430,24 @@
       font-size: 1rem;
       letter-spacing: 2px;
     }
+    input.pin-input {
+      width: 110px;
+      text-align: center;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 3px;
+      border-color: rgba(255,255,255,0.28);
+    }
 
     .btn-small {
       background: var(--btn-bg);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 12px;
-      padding: 0 12px;
+      width: 44px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 1.1rem;
       cursor: pointer;
     }
     .btn-small:active { transform: scale(0.94); }
@@ -374,13 +457,14 @@
       color: #090d14;
       border: none;
       border-radius: 12px;
-      padding: 0 14px;
+      padding: 0 22px;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      white-space: nowrap;
     }
+    .btn-connect:active { transform: scale(0.95); }
 
-    /* Tombol Fitur Tambahan (Beep, Efek HT, Kunci Mic) */
     .feature-toggles {
       display: flex;
       gap: 6px;
@@ -408,20 +492,19 @@
       background: rgba(239, 68, 68, 0.18);
     }
 
-    /* Tombol Besar Push-To-Talk */
     .ptt-area {
       display: flex;
       justify-content: center;
-      padding: 8px 0 4px;
+      padding: 6px 0 2px;
     }
     #pttBtn {
-      width: 185px;
-      height: 185px;
+      width: 175px;
+      height: 175px;
       border-radius: 50%;
       border: 7px solid rgba(0,0,0,0.45);
       background: var(--ptt-idle);
       color: #fff;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 900;
       letter-spacing: 1.5px;
       box-shadow: 0 12px 25px rgba(0,0,0,0.5), inset 0 3px 8px rgba(255,255,255,0.35);
@@ -435,7 +518,7 @@
       gap: 4px;
     }
     #pttBtn span.sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       opacity: 0.85;
       letter-spacing: 1px;
@@ -459,7 +542,14 @@
     }
   </style>
 </head>
-<body data-theme="default">
+<body data-theme="burgundy">
+
+  <!-- Layar Loading Logo Voxa -->
+  <div id="splashScreen">
+    <img src="logovoxa.jpg" alt="Voxa Logo" class="splash-logo" />
+    <div class="splash-title">VOXA</div>
+    <div class="splash-sub">HS PROJECT &bull; CONNECTING...</div>
+  </div>
 
   <div class="ht-wrapper">
     <!-- Antena & Knob Fisik HT -->
@@ -475,21 +565,22 @@
 
     <!-- Bodi Utama HT -->
     <div class="ht-unit">
-      <!-- Top Bar: LED TX/RX & Pemilih Tema -->
       <div class="top-bar">
         <div class="led-group">
           <div class="led-item"><div class="led tx" id="ledTx"></div>TX</div>
           <div class="led-item"><div class="led rx" id="ledRx"></div>RX</div>
         </div>
         <select class="theme-select" id="themeSelect">
+          <option value="burgundy" selected>Burgundy Wine</option>
+          <option value="maroon">Merah Maroon</option>
+          <option value="titanium">Titanium Matte</option>
+          <option value="obsidian-gold">Obsidian Gold</option>
+          <option value="ice-mint">Ice Mint</option>
           <option value="default">Cyber Navy</option>
           <option value="tactical">Tactical Army</option>
-          <option value="classic">Classic Amber</option>
-          <option value="rescue">Rescue Orange</option>
         </select>
       </div>
 
-      <!-- Grille Speaker -->
       <div class="speaker-grille">
         <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
         <div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div><div class="speaker-dot"></div>
@@ -501,7 +592,7 @@
       <div class="lcd-screen">
         <div class="lcd-top">
           <span id="lcdUser">ID: UNIT-01</span>
-          <span>FREQ: 446.0MHz</span>
+          <span id="lcdPin">PIN: ****</span>
         </div>
         <div class="lcd-main">
           <div class="channel-code" id="chDisplay">CH-001</div>
@@ -510,20 +601,23 @@
             <div class="bar"></div><div class="bar"></div><div class="bar"></div>
           </div>
         </div>
-        <div class="lcd-status" id="statusText">OFFLINE - PILIH SALURAN</div>
+        <div class="lcd-status" id="statusText">OFFLINE - ISI CH & PIN 4 DIGIT</div>
       </div>
 
-      <!-- Kontrol Callsign & Saluran -->
+      <!-- Kontrol Callsign, Channel, dan Kunci Keamanan PIN -->
       <div class="control-grid">
         <div class="row">
           <input type="text" class="callsign-input" id="callsignInput" placeholder="Nama/Callsign" maxlength="10" value="UNIT-01" />
-          <button class="btn-small" id="chDown">-</button>
-          <input type="text" class="ch-input" id="channelInput" value="001" maxlength="5" />
-          <button class="btn-small" id="chUp">+</button>
           <button class="btn-connect" id="connectBtn">ON</button>
         </div>
 
-        <!-- 3 Fitur Ringan: Roger Beep, Efek Kresek, Kunci Mic (Hands-Free) -->
+        <div class="row">
+          <button class="btn-small" id="chDown">-</button>
+          <input type="text" class="ch-input" id="channelInput" value="001" maxlength="5" inputmode="numeric" />
+          <button class="btn-small" id="chUp">+</button>
+          <input type="password" class="pin-input" id="pinInput" placeholder="PIN 4" maxlength="4" inputmode="numeric" value="1234" />
+        </div>
+
         <div class="feature-toggles">
           <div class="toggle-chip active" id="toggleBeep">🔔 BEEP: ON</div>
           <div class="toggle-chip active" id="toggleStatic">📻 EFEK: ON</div>
@@ -539,17 +633,26 @@
         </button>
       </div>
 
-      <div class="brand-footer">HS PROJECT &bull; WT V1.0</div>
+      <div class="brand-footer">HS PROJECT &bull; VOXA V1.0</div>
     </div>
   </div>
 
   <audio id="remoteAudio" autoplay playsinline></audio>
 
   <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        if (splash) splash.classList.add('hide');
+      }, 2500);
+    });
+
     const themeSelect = document.getElementById('themeSelect');
     const callsignInput = document.getElementById('callsignInput');
     const lcdUser = document.getElementById('lcdUser');
+    const lcdPin = document.getElementById('lcdPin');
     const channelInput = document.getElementById('channelInput');
+    const pinInput = document.getElementById('pinInput');
     const chDisplay = document.getElementById('chDisplay');
     const statusText = document.getElementById('statusText');
     const connectBtn = document.getElementById('connectBtn');
@@ -568,12 +671,12 @@
     let dataConn = null;
     let localStream = null;
     let audioCtx = null;
+    let radioSource = null;
     let rogerBeepOn = true;
     let staticFxOn = true;
     let micLocked = false;
     let isTalking = false;
 
-    // Konfigurasi STUN + TURN agar WiFi & Data Seluler bisa saling nyambung
     const peerConfig = {
       config: {
         iceServers: [
@@ -588,7 +691,6 @@
       }
     };
 
-    // Update tema & callsign
     themeSelect.addEventListener('change', (e) => {
       document.body.setAttribute('data-theme', e.target.value);
     });
@@ -596,8 +698,11 @@
       const name = callsignInput.value.trim().toUpperCase() || 'UNIT-01';
       lcdUser.textContent = 'ID: ' + name;
     });
+    pinInput.addEventListener('input', () => {
+      pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4);
+      lcdPin.textContent = 'PIN: ' + (pinInput.value.length === 4 ? 'LOCKED' : '----');
+    });
 
-    // Tombol CH - dan CH +
     function changeChannel(delta) {
       let num = parseInt(channelInput.value, 10);
       if (isNaN(num)) num = 1;
@@ -609,7 +714,6 @@
     document.getElementById('chDown').addEventListener('click', () => changeChannel(-1));
     document.getElementById('chUp').addEventListener('click', () => changeChannel(1));
 
-    // Toggle Roger Beep & Efek Kresek Statis
     toggleBeep.addEventListener('click', () => {
       rogerBeepOn = !rogerBeepOn;
       toggleBeep.textContent = '🔔 BEEP: ' + (rogerBeepOn ? 'ON' : 'OFF');
@@ -621,7 +725,6 @@
       toggleStatic.classList.toggle('active', staticFxOn);
     });
 
-    // Toggle Kunci Mic (Hands-Free / Latch)
     toggleLock.addEventListener('click', () => {
       if (!localStream || pttBtn.disabled) {
         setStatus('SAMBUNGKAN SALURAN DULU!');
@@ -641,9 +744,9 @@
       }
     });
 
-    // Generator Suara Beep & Kresek HT
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
@@ -681,6 +784,13 @@
       statusText.textContent = msg;
     }
 
+    function resetIndicators() {
+      ledTx.classList.remove('on');
+      ledRx.classList.remove('on');
+      antennaTip.classList.remove('tx', 'rx');
+      visualizer.classList.remove('active');
+    }
+
     async function initMic() {
       if (localStream) return true;
       try {
@@ -693,7 +803,6 @@
       }
     }
 
-    // Kirim status TX ke lawan bicara
     function bindDataConnection(conn) {
       dataConn = conn;
       dataConn.on('data', (data) => {
@@ -707,8 +816,9 @@
           ledRx.classList.remove('on');
           antennaTip.classList.remove('rx');
           if (!isTalking) visualizer.classList.remove('active');
-          playTone(820, 0.09);
-          setStatus('STANDBY - SALURAN SIAP');
+          playTone(1250, 0.05);
+          setTimeout(() => playTone(980, 0.07), 65);
+          setStatus('STANDBY - SALURAN AMAN');
         }
       });
     }
@@ -716,37 +826,99 @@
     function bindCall(call) {
       call.on('stream', (remoteStream) => {
         remoteAudio.srcObject = remoteStream;
-        remoteAudio.play().catch(() => {});
+        remoteAudio.muted = true;
+
+        try {
+          const ctx = getAudioCtx();
+          if (radioSource) radioSource.disconnect();
+          radioSource = ctx.createMediaStreamSource(remoteStream);
+
+          const highpass = ctx.createBiquadFilter();
+          highpass.type = 'highpass';
+          highpass.frequency.value = 350;
+
+          const lowpass = ctx.createBiquadFilter();
+          lowpass.type = 'lowpass';
+          lowpass.frequency.value = 3000;
+
+          const midBoost = ctx.createBiquadFilter();
+          midBoost.type = 'peaking';
+          midBoost.frequency.value = 1400;
+          midBoost.Q.value = 1.2;
+          midBoost.gain.value = 6;
+
+          const compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.value = -24;
+          compressor.knee.value = 12;
+          compressor.ratio.value = 6;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.1;
+
+          const gainNode = ctx.createGain();
+          gainNode.gain.value = 1.3;
+
+          radioSource.connect(highpass);
+          highpass.connect(lowpass);
+          lowpass.connect(midBoost);
+          midBoost.connect(compressor);
+          compressor.connect(gainNode);
+          gainNode.connect(ctx.destination);
+        } catch (err) {
+          remoteAudio.muted = false;
+          remoteAudio.play().catch(() => {});
+        }
       });
+
       call.on('close', () => {
         setStatus('LAWAN BICARA TERPUTUS');
-        ledRx.classList.remove('on');
-        antennaTip.classList.remove('rx');
-        if (!isTalking) visualizer.classList.remove('active');
+        resetIndicators();
+        if (radioSource) {
+          radioSource.disconnect();
+          radioSource = null;
+        }
       });
     }
 
-    // Koneksi Saluran
     connectBtn.addEventListener('click', async () => {
       const ch = channelInput.value.trim().toUpperCase() || '001';
+      const pin = pinInput.value.replace(/\D/g, '');
+
+      if (pin.length !== 4) {
+        setStatus('PIN WAJIB 4 ANGKA!');
+        pinInput.focus();
+        return;
+      }
+
       chDisplay.textContent = 'CH-' + ch;
+      lcdPin.textContent = 'PIN: LOCKED';
+      getAudioCtx();
 
       const micOk = await initMic();
       if (!micOk) return;
 
-      if (peer) peer.destroy();
+      if (dataConn) {
+        dataConn.close();
+        dataConn = null;
+      }
+      if (peer) {
+        peer.destroy();
+        peer = null;
+      }
+
       micLocked = false;
+      isTalking = false;
       toggleLock.textContent = '🔓 KUNCI MIC';
       toggleLock.classList.remove('locked');
       pttSub.textContent = 'TAHAN UNTUK BICARA';
+      resetIndicators();
 
-      setStatus('MENCARI SINYAL CH-' + ch + '...');
+      setStatus('MENGHUBUNGKAN CH-' + ch + '...');
 
-      const hostId = 'hs-wt-' + ch;
+      const hostId = 'voxa-ch-' + ch + '-pin-' + pin;
       peer = new Peer(hostId, peerConfig);
 
       peer.on('open', () => {
-        setStatus('STANDBY CH-' + ch + ' (MENUNGGU REKAN)');
+        setStatus('STANDBY CH-' + ch + ' (TERKUNCI PIN)');
         pttBtn.disabled = false;
         playTone(1000, 0.06);
       });
@@ -756,7 +928,7 @@
       peer.on('call', (call) => {
         call.answer(localStream);
         bindCall(call);
-        setStatus('TERSAMBUNG DI CH-' + ch);
+        setStatus('TERSAMBUNG AMAN DI CH-' + ch);
       });
 
       peer.on('error', (err) => {
@@ -768,9 +940,12 @@
             bindDataConnection(conn);
             const call = peer.call(hostId, localStream);
             bindCall(call);
-            setStatus('TERSAMBUNG DI CH-' + ch);
+            setStatus('TERSAMBUNG AMAN DI CH-' + ch);
             pttBtn.disabled = false;
             playTone(1000, 0.06);
+          });
+          peer.on('error', (e2) => {
+            setStatus('GANGGUAN SINYAL: ' + e2.type.toUpperCase());
           });
         } else {
           setStatus('GANGGUAN SINYAL: ' + err.type.toUpperCase());
@@ -778,14 +953,13 @@
       });
     });
 
-    // Kontrol Bicara (TX)
     function startTalking() {
       if (!localStream || pttBtn.disabled || isTalking) return;
       isTalking = true;
       const myName = callsignInput.value.trim().toUpperCase() || 'UNIT-01';
 
-      playStaticBurst(0.07);
-      playTone(1150, 0.06);
+      playStaticBurst(0.11);
+      playTone(1450, 0.045);
       localStream.getAudioTracks().forEach(t => t.enabled = true);
 
       pttBtn.classList.add('talking');
@@ -808,7 +982,9 @@
       ledTx.classList.remove('on');
       antennaTip.classList.remove('tx');
       visualizer.classList.remove('active');
-      playTone(820, 0.09);
+      playTone(1250, 0.05);
+      setTimeout(() => playTone(980, 0.07), 65);
+      playStaticBurst(0.08);
       setStatus('STANDBY - MENDENGARKAN');
 
       if (dataConn && dataConn.open) {
@@ -816,7 +992,6 @@
       }
     }
 
-    // Event Tombol Besar PTT
     function onPttPress(e) {
       e.preventDefault();
       if (micLocked) {
@@ -832,9 +1007,7 @@
 
     function onPttRelease(e) {
       e.preventDefault();
-      if (!micLocked) {
-        stopTalking();
-      }
+      if (!micLocked) stopTalking();
     }
 
     pttBtn.addEventListener('touchstart', onPttPress);
