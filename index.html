@@ -660,48 +660,11 @@
     function attachRadioFilter(remoteStream) {
       remoteAudio.srcObject = remoteStream;
       remoteAudio.muted = false;
-      remoteAudio.play().catch(() => {});
-
-      try {
-        const ctx = getAudioCtx();
-        if (radioSource) radioSource.disconnect();
-        radioSource = ctx.createMediaStreamSource(remoteStream);
-
-        const highpass = ctx.createBiquadFilter();
-        highpass.type = 'highpass';
-        highpass.frequency.value = 350;
-
-        const lowpass = ctx.createBiquadFilter();
-        lowpass.type = 'lowpass';
-        lowpass.frequency.value = 3000;
-
-        const midBoost = ctx.createBiquadFilter();
-        midBoost.type = 'peaking';
-        midBoost.frequency.value = 1400;
-        midBoost.Q.value = 1.2;
-        midBoost.gain.value = 6;
-
-        const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.value = -24;
-        compressor.knee.value = 12;
-        compressor.ratio.value = 6;
-
-        const gainNode = ctx.createGain();
-        gainNode.gain.value = 1.25;
-
-        radioSource.connect(highpass);
-        highpass.connect(lowpass);
-        lowpass.connect(midBoost);
-        midBoost.connect(compressor);
-        compressor.connect(gainNode);
-        gainNode.connect(ctx.destination);
-
-        if (ctx.state === 'running') {
-          remoteAudio.muted = true;
-        }
-      } catch (err) {
-        remoteAudio.muted = false;
-      }
+      remoteAudio.play().catch(() => {
+        document.addEventListener('click', () => {
+          remoteAudio.play().catch(() => {});
+        }, { once: true });
+      });
     }
 
     function bindCall(call, ch) {
@@ -715,6 +678,14 @@
           setLinkIndicator(true);
           setStatus('TERSAMBUNG AMAN DI CH-' + ch);
           attachRadioFilter(remoteStream);
+          const audioTrack = remoteStream.getAudioTracks()[0];
+          if (audioTrack) {
+            audioTrack.onended = () => {
+              setLinkIndicator(false);
+              setStatus('LAWAN BICARA TERPUTUS');
+              resetIndicators();
+            };
+          }
         }
       });
       call.on('close', () => {
@@ -866,7 +837,7 @@
 
       playStaticBurst(0.11);
       playTone(1450, 0.045);
-      localStream.getAudioTracks().forEach(t => t.enabled = true);
+      localStream.getAudioTracks().forEach(t => { t.enabled = true; });
 
       pttBtn.classList.add('talking');
       ledTx.classList.add('on');
@@ -880,7 +851,7 @@
       if (!localStream || pttBtn.disabled || !isTalking) return;
       isTalking = false;
 
-      localStream.getAudioTracks().forEach(t => t.enabled = false);
+      localStream.getAudioTracks().forEach(t => { t.enabled = false; });
       pttBtn.classList.remove('talking');
       ledTx.classList.remove('on');
       antennaTip.classList.remove('tx');
