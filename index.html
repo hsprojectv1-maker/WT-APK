@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -410,18 +409,22 @@
     let isTalking = false;
     let isPeerLinked = false;
     let pendingTxState = null;
+    let heartbeatTimer = null;
+    let lastPongAt = 0;
 
     const peerConfig = {
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
           {
-            urls: 'turn:eu-0.turn.peerjs.com:3478',
+            urls: ['turn:eu-0.turn.peerjs.com:3478'],
             username: 'peerjs',
             credential: 'peerjsp'
           }
-        ]
+        ],
+        iceCandidatePoolSize: 4
       }
     };
 
@@ -429,6 +432,36 @@
       isPeerLinked = Boolean(linked);
       ledLink.classList.toggle('online', isPeerLinked);
       ledLink.classList.toggle('offline', !isPeerLinked);
+    }
+
+    function stopHeartbeat() {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    }
+
+    function startHeartbeat(conn) {
+      stopHeartbeat();
+      lastPongAt = Date.now();
+      heartbeatTimer = setInterval(() => {
+        if (!conn || !conn.open) {
+          setLinkIndicator(false);
+          return;
+        }
+        try { conn.send({ type: 'ping' }); } catch (e) {}
+        if (Date.now() - lastPongAt > 11000) {
+          setLinkIndicator(false);
+        }
+      }, 4000);
+    }
+
+    function bindPeerLifecycle(p, ch) {
+      p.on('disconnected', () => {
+        setLinkIndicator(false);
+        setStatus('SINYAL TERPUTUS, RECONNECT CH-' + ch + '...');
+        try { p.reconnect(); } catch (e) {}
+      });
     }
 
     themeSelect.addEventListener('change', (e) => document.body.setAttribute('data-theme', e.target.value));
@@ -552,12 +585,23 @@
       conn.on('open', () => {
         setLinkIndicator(true);
         setStatus('TERSAMBUNG AMAN DI CH-' + ch);
+        startHeartbeat(conn);
         if (pendingTxState) {
           conn.send(pendingTxState);
           pendingTxState = null;
         }
       });
       conn.on('data', (data) => {
+        if (data.type === 'ping') {
+          lastPongAt = Date.now();
+          try { conn.send({ type: 'pong' }); } catch (e) {}
+          return;
+        }
+        if (data.type === 'pong') {
+          lastPongAt = Date.now();
+          setLinkIndicator(true);
+          return;
+        }
         if (data.type === 'tx-start') {
           ledRx.classList.add('on');
           antennaTip.classList.add('rx');
@@ -574,6 +618,7 @@
         }
       });
       conn.on('close', () => {
+        stopHeartbeat();
         setLinkIndicator(false);
         setStatus('MENUNGGU REKAN DI CH-' + ch);
       });
@@ -627,6 +672,9 @@
     }
 
     function bindCall(call, ch) {
+      if (currentCall && currentCall !== call && currentCall.open) {
+        try { currentCall.close(); } catch (e) {}
+      }
       currentCall = call;
       call.on('stream', (remoteStream) => {
         if (remoteStream && remoteStream.getAudioTracks().length > 0) {
@@ -647,6 +695,7 @@
     }
 
     function cleanupConnection() {
+      stopHeartbeat();
       if (currentCall) { currentCall.close(); currentCall = null; }
       if (dataConn) { dataConn.close(); dataConn = null; }
       if (peer) { peer.destroy(); peer = null; }
@@ -658,6 +707,7 @@
     function connectAsClient(hostId, ch) {
       const clientPeer = new Peer(peerConfig);
       peer = clientPeer;
+      bindPeerLifecycle(clientPeer, ch);
       let settled = false;
 
       clientPeer.on('open', () => {
@@ -682,7 +732,6 @@
         }, 4500);
       });
 
-      clientPeer.on('disconnected', () => setLinkIndicator(false));
       clientPeer.on('error', (err) => {
         setLinkIndicator(false);
         setStatus('GAGAL SAMBUNG: ' + err.type.toUpperCase());
@@ -692,6 +741,7 @@
     function connectAsHost(hostId, ch) {
       const hostPeer = new Peer(hostId, peerConfig);
       peer = hostPeer;
+      bindPeerLifecycle(hostPeer, ch);
 
       hostPeer.on('open', () => {
         setLinkIndicator(false);
@@ -712,7 +762,6 @@
         setStatus('TERSAMBUNG AMAN DI CH-' + ch);
       });
 
-      hostPeer.on('disconnected', () => setLinkIndicator(false));
       hostPeer.on('error', (err) => {
         if (err.type === 'unavailable-id') {
           hostPeer.destroy();
