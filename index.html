@@ -252,11 +252,11 @@
     }
     .btn-connect {
       background: var(--accent); color: #090d14; border: none; border-radius: 12px;
-      padding: 0 18px; font-weight: 800; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+      padding: 0 14px; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.5px; cursor: pointer; white-space: nowrap;
     }
     .btn-off {
       background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55);
-      border-radius: 12px; padding: 0 14px; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+      border-radius: 12px; padding: 0 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
     }
     .btn-off:active, .btn-connect:active, .btn-small:active { transform: scale(0.94); }
 
@@ -343,7 +343,7 @@
       <div class="control-grid">
         <div class="row">
           <input type="text" class="callsign-input" id="callsignInput" placeholder="Nama/Callsign" maxlength="10" value="UNIT-01" />
-          <button class="btn-connect" id="connectBtn">ON</button>
+          <button class="btn-connect" id="connectBtn">CONNECT</button>
           <button class="btn-off" id="offBtn" title="Matikan Mikrofon & Koneksi">OFF</button>
         </div>
 
@@ -417,6 +417,7 @@
     let isPeerLinked = false;
     let pendingTxState = null;
     let heartbeatTimer = null;
+    let linkTimeout = null;
     let lastPongAt = 0;
 
     const peerConfig = {
@@ -448,6 +449,13 @@
       }
     }
 
+    function clearLinkTimeout() {
+      if (linkTimeout) {
+        clearTimeout(linkTimeout);
+        linkTimeout = null;
+      }
+    }
+
     function startHeartbeat(conn) {
       stopHeartbeat();
       lastPongAt = Date.now();
@@ -465,6 +473,7 @@
 
     function bindPeerLifecycle(p, ch) {
       p.on('disconnected', () => {
+        stopHeartbeat();
         setLinkIndicator(false);
         setStatus('SINYAL TERPUTUS, RECONNECT CH-' + ch + '...');
         try { p.reconnect(); } catch (e) {}
@@ -505,7 +514,7 @@
 
     toggleLock.addEventListener('click', () => {
       if (!localStream || pttBtn.disabled) {
-        setStatus('SAMBUNGKAN SALURAN DULU!');
+        setStatus('CONNECT SALURAN DULU!');
         return;
       }
       micLocked = !micLocked;
@@ -600,6 +609,7 @@
     function bindDataConnection(conn, ch) {
       dataConn = conn;
       conn.on('open', () => {
+        clearLinkTimeout();
         setLinkIndicator(true);
         setStatus('TERSAMBUNG AMAN DI CH-' + ch);
         startHeartbeat(conn);
@@ -640,6 +650,7 @@
         setStatus('MENUNGGU REKAN DI CH-' + ch);
       });
       conn.on('error', () => {
+        stopHeartbeat();
         setLinkIndicator(false);
       });
     }
@@ -676,13 +687,16 @@
         const gainNode = ctx.createGain();
         gainNode.gain.value = 1.25;
 
-        remoteAudio.muted = true;
         radioSource.connect(highpass);
         highpass.connect(lowpass);
         lowpass.connect(midBoost);
         midBoost.connect(compressor);
         compressor.connect(gainNode);
         gainNode.connect(ctx.destination);
+
+        if (ctx.state === 'running') {
+          remoteAudio.muted = true;
+        }
       } catch (err) {
         remoteAudio.muted = false;
       }
@@ -695,6 +709,7 @@
       currentCall = call;
       call.on('stream', (remoteStream) => {
         if (remoteStream && remoteStream.getAudioTracks().length > 0) {
+          clearLinkTimeout();
           setLinkIndicator(true);
           setStatus('TERSAMBUNG AMAN DI CH-' + ch);
           attachRadioFilter(remoteStream);
@@ -713,6 +728,7 @@
 
     function cleanupConnection() {
       stopHeartbeat();
+      clearLinkTimeout();
       if (currentCall) { currentCall.close(); currentCall = null; }
       if (dataConn) { dataConn.close(); dataConn = null; }
       if (peer) { peer.destroy(); peer = null; }
@@ -741,17 +757,19 @@
           playTone(1000, 0.06);
         });
 
-        setTimeout(() => {
+        clearLinkTimeout();
+        linkTimeout = setTimeout(() => {
           if (!settled && !isPeerLinked) {
             setStatus('CEK CH & PIN REKAN (BELUM LINK)');
             pttBtn.disabled = false;
           }
-        }, 4500);
+        }, 6000);
       });
 
       clientPeer.on('error', (err) => {
+        stopHeartbeat();
         setLinkIndicator(false);
-        setStatus('GAGAL SAMBUNG: ' + err.type.toUpperCase());
+        setStatus('ERR: ' + err.type + ' - ' + (err.message || ''));
       });
     }
 
@@ -784,8 +802,9 @@
           hostPeer.destroy();
           connectAsClient(hostId, ch);
         } else {
+          stopHeartbeat();
           setLinkIndicator(false);
-          setStatus('GANGGUAN PIN/SINYAL: ' + err.type.toUpperCase());
+          setStatus('ERR: ' + err.type + ' - ' + (err.message || ''));
         }
       });
     }
@@ -816,7 +835,7 @@
       pttSub.textContent = 'TAHAN UNTUK BICARA';
       resetIndicators();
 
-      setStatus('MENGHUBUNGKAN CH-' + ch + '...');
+      setStatus('CONNECT CH-' + ch + '...');
       const hostId = 'voxa-ch-' + ch + '-pin-' + pin;
       connectAsHost(hostId, ch);
     });
